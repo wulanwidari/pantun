@@ -1,0 +1,553 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Pesona Pantun - Media Pembelajaran SMP</title>
+    <style>
+        :root {
+            --navy: #1a3a5f;
+            --blue-main: #3498db;
+            --blue-light: #ebf5fb;
+            --white: #ffffff;
+            --gray: #f4f7f6;
+            --success: #2ecc71;
+            --error: #e74c3c;
+            --transition: all 0.3s ease;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            font-family: 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        }
+
+        body {
+            background-color: var(--gray);
+            color: #333;
+            line-height: 1.6;
+            overflow-x: hidden;
+        }
+
+        /* --- Header & Navigation --- */
+        header {
+            background-color: var(--navy);
+            color: white;
+            padding: 1rem 5%;
+            position: sticky;
+            top: 0;
+            z-index: 1000;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.2);
+        }
+
+        .logo { font-weight: bold; font-size: 1.5rem; display: flex; align-items: center; gap: 10px; }
+
+        nav ul { display: flex; list-style: none; gap: 20px; }
+        nav ul li a {
+            color: white;
+            text-decoration: none;
+            font-weight: 500;
+            padding: 8px 15px;
+            border-radius: 20px;
+            transition: var(--transition);
+        }
+        nav ul li a:hover, nav ul li a.active { background: var(--blue-main); }
+
+        .top-controls { display: flex; gap: 10px; align-items: center; }
+        .icon-btn {
+            background: none;
+            border: 1px solid white;
+            color: white;
+            padding: 5px 10px;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 0.9rem;
+        }
+
+        /* --- Layout --- */
+        section {
+            display: none;
+            padding: 40px 5%;
+            max-width: 1200px;
+            margin: 0 auto;
+            animation: fadeIn 0.5s ease;
+        }
+        section.active { display: block; }
+
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .card {
+            background: white;
+            padding: 25px;
+            border-radius: 15px;
+            box-shadow: 0 4px 15px rgba(0,0,0,0.05);
+            margin-bottom: 20px;
+        }
+
+        h2 { color: var(--navy); margin-bottom: 20px; border-left: 5px solid var(--blue-main); padding-left: 15px; }
+
+        /* --- Beranda --- */
+        .hero {
+            display: grid;
+            grid-template-columns: 1.2fr 0.8fr;
+            gap: 30px;
+            align-items: center;
+            margin-bottom: 40px;
+        }
+        .hero-text h1 { font-size: 2.5rem; color: var(--navy); margin-bottom: 10px; }
+        .btn-primary {
+            background: var(--blue-main);
+            color: white;
+            padding: 12px 30px;
+            border: none;
+            border-radius: 30px;
+            font-size: 1.1rem;
+            cursor: pointer;
+            transition: var(--transition);
+            margin-top: 20px;
+        }
+        .btn-primary:hover { background: var(--navy); transform: scale(1.05); }
+
+        .progress-container { margin: 20px 0; background: #ddd; border-radius: 10px; height: 20px; overflow: hidden; }
+        #progress-bar { width: 0%; height: 100%; background: var(--success); transition: width 0.5s ease; }
+
+        .ciri-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(200px, 1fr)); gap: 15px; }
+        .ciri-card { text-align: center; padding: 20px; border-top: 4px solid var(--blue-main); }
+
+        /* --- Materi --- */
+        .materi-nav { display: flex; gap: 10px; margin-bottom: 20px; overflow-x: auto; padding-bottom: 10px; }
+        .sub-btn { 
+            padding: 10px 20px; border: none; border-radius: 8px; cursor: pointer; background: #e0e0e0; 
+            white-space: nowrap;
+        }
+        .sub-btn.active { background: var(--blue-main); color: white; }
+
+        .content-area { display: grid; grid-template-columns: 1fr; gap: 20px; }
+        .flashcard {
+            perspective: 1000px;
+            width: 100%;
+            height: 200px;
+            cursor: pointer;
+            margin: 20px 0;
+        }
+        .flashcard-inner {
+            position: relative;
+            width: 100%;
+            height: 100%;
+            text-align: center;
+            transition: transform 0.6s;
+            transform-style: preserve-3d;
+        }
+        .flashcard.flipped .flashcard-inner { transform: rotateY(180deg); }
+        .flashcard-front, .flashcard-back {
+            position: absolute;
+            width: 100%;
+            height: 100%;
+            backface-visibility: hidden;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            border-radius: 15px;
+            padding: 20px;
+            font-size: 1.2rem;
+            box-shadow: 0 4px 10px rgba(0,0,0,0.1);
+        }
+        .flashcard-front { background: var(--blue-main); color: white; }
+        .flashcard-back { background: var(--navy); color: white; transform: rotateY(180deg); }
+
+        /* --- Latihan --- */
+        .quiz-container { max-width: 700px; margin: 0 auto; }
+        .drop-zone {
+            min-height: 60px;
+            border: 2px dashed var(--blue-main);
+            margin: 10px 0;
+            padding: 10px;
+            border-radius: 10px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+        }
+        .draggable {
+            background: var(--blue-light);
+            padding: 8px 15px;
+            border: 1px solid var(--blue-main);
+            border-radius: 5px;
+            cursor: grab;
+            user-select: none;
+        }
+        .draggable:active { cursor: grabbing; }
+
+        /* --- Responsif --- */
+        @media (max-width: 768px) {
+            header { flex-direction: column; padding: 10px; }
+            nav ul { gap: 5px; flex-wrap: wrap; justify-content: center; margin: 10px 0; }
+            nav ul li a { padding: 5px 10px; font-size: 0.85rem; }
+            .hero { grid-template-columns: 1fr; text-align: center; }
+            .top-controls { margin-top: 10px; }
+            .content-area { grid-template-columns: 1fr; }
+        }
+
+        /* SVG & Icons */
+        .svg-icon { width: 64px; height: 64px; fill: var(--blue-main); margin-bottom: 10px; }
+    </style>
+</head>
+<body>
+
+    <header>
+        <div class="logo">
+            <span>📚 Pesona Pantun</span>
+        </div>
+        <nav>
+            <ul>
+                <li><a href="#" onclick="showSection('beranda')" class="nav-link active" id="nav-beranda">Beranda</a></li>
+                <li><a href="#" onclick="showSection('materi')" class="nav-link" id="nav-materi">Materi</a></li>
+                <li><a href="#" onclick="showSection('latihan')" class="nav-link" id="nav-latihan">Latihan</a></li>
+                <li><a href="#" onclick="showSection('refleksi')" class="nav-link" id="nav-refleksi">Refleksi</a></li>
+                <li><a href="#" onclick="showSection('pengembang')" class="nav-link" id="nav-pengembang">Pengembang</a></li>
+            </ul>
+        </nav>
+        <div class="top-controls">
+            <button class="icon-btn" onclick="toggleMute()" id="mute-btn">🔊</button>
+            <button class="icon-btn" onclick="toggleFullScreen()">⛶ Fullscreen</button>
+        </div>
+    </header>
+
+    <section id="beranda" class="active">
+        <div class="hero">
+            <div class="hero-text">
+                <h1>Halo, Pujangga Muda!</h1>
+                <p>Mari lestarikan budaya Indonesia dengan mengenal Pantun secara seru dan interaktif.</p>
+                <button class="btn-primary" onclick="showSection('materi')">Mulai Belajar</button>
+            </div>
+            <div class="card dashboard">
+                <h3>Dashboard Kamu</h3>
+                <p>Progress Belajar:</p>
+                <div class="progress-container"><div id="progress-bar"></div></div>
+                <p id="progress-text">0% Selesai</p>
+                <div id="badge-area" style="margin-top:15px; font-weight:bold; color:var(--blue-main);">
+                    Badge: 🐣 Pemula
+                </div>
+            </div>
+        </div>
+
+        <h2>5 Ciri Utama Pantun</h2>
+        <div class="ciri-grid">
+            <div class="card ciri-card">
+                <svg class="svg-icon" viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>
+                <p>Terdiri dari 4 baris</p>
+            </div>
+            <div class="card ciri-card">
+                <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm0 18c-4.41 0-8-3.59-8-8s3.59-8 8-8 8 3.59 8 8-3.59 8-8 8z"/></svg>
+                <p>Sajak Akhir a-b-a-b</p>
+            </div>
+            <div class="card ciri-card">
+                <svg class="svg-icon" viewBox="0 0 24 24"><path d="M19 3H5c-1.1 0-2 .9-2 2v14c0 1.1.9 2 2 2h14c1.1 0 2-.9 2-2V5c0-1.1-.9-2-2-2zm-2 10h-4v4h-2v-4H7v-2h4V7h2v4h4v2z"/></svg>
+                <p>8-12 Suku Kata</p>
+            </div>
+            <div class="card ciri-card">
+                <svg class="svg-icon" viewBox="0 0 24 24"><path d="M4 6H2v14c0 1.1.9 2 2 2h14v-2H4V6zm16-4H8c-1.1 0-2 .9-2 2v12c0 1.1.9 2 2 2h12c1.1 0 2-.9 2-2V4c0-1.1-.9-2-2-2z"/></svg>
+                <p>Baris 1-2 Sampiran</p>
+            </div>
+            <div class="card ciri-card">
+                <svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3z"/></svg>
+                <p>Baris 3-4 Isi</p>
+            </div>
+        </div>
+    </section>
+
+    <section id="materi">
+        <h2>Materi Belajar</h2>
+        <div class="materi-nav">
+            <button class="sub-btn active" onclick="loadSubMateri(0)">Pengertian</button>
+            <button class="sub-btn" onclick="loadSubMateri(1)">Ciri-Ciri</button>
+            <button class="sub-btn" onclick="loadSubMateri(2)">Jenis-Jenis</button>
+        </div>
+
+        <div class="card" id="materi-content">
+            </div>
+
+        <div style="display: flex; justify-content: space-between; margin-top: 20px;">
+            <button class="btn-primary" id="prev-btn" onclick="changeMateri(-1)">Kembali</button>
+            <button class="btn-primary" id="next-btn" onclick="changeMateri(1)">Lanjut</button>
+        </div>
+    </section>
+
+    <section id="latihan">
+        <h2>Uji Kemampuanmu</h2>
+        <div class="quiz-container">
+            <div id="quiz-area">
+                </div>
+            <div class="card" id="score-card" style="display:none; text-align:center;">
+                <h3>Skor Kamu: <span id="final-score">0</span></h3>
+                <p id="congrats-msg"></p>
+                <button class="btn-primary" onclick="resetLatihan()">Ulangi Latihan</button>
+            </div>
+        </div>
+    </section>
+
+    <section id="refleksi">
+        <h2>Refleksi Belajar</h2>
+        <div class="card">
+            <p>1. Apa jenis pantun yang paling kamu sukai?</p>
+            <select id="ref-choice" style="width:100%; padding:10px; margin:10px 0;">
+                <option>Pantun Jenaka</option>
+                <option>Pantun Teka-teki</option>
+                <option>Pantun Nasihat</option>
+            </select>
+
+            <p>2. Checklist Pemahamanmu:</p>
+            <label><input type="checkbox"> Saya paham rumus a-b-a-b</label><br>
+            <label><input type="checkbox"> Saya bisa membedakan sampiran dan isi</label><br>
+
+            <p style="margin-top:20px;">3. Bagaimana perasaanmu hari ini?</p>
+            <div style="display:flex; gap:20px; font-size:2rem; margin-top:10px;">
+                <span style="cursor:pointer" onclick="alert('Senang sekali!')">😊</span>
+                <span style="cursor:pointer" onclick="alert('Cukup paham')">😐</span>
+                <span style="cursor:pointer" onclick="alert('Butuh belajar lagi')">🤔</span>
+            </div>
+            <button class="btn-primary" onclick="saveRefleksi()">Simpan Refleksi</button>
+        </div>
+    </section>
+
+    <section id="pengembang">
+        <div class="card" style="text-align: center;">
+            <div style="width:120px; height:120px; background:#ddd; border-radius:50%; margin: 0 auto 20px;"></div>
+            <h2>Wulan Widari Endah</h2>
+            <p><strong>Pengembang Media Pembelajaran</strong></p>
+            <hr style="margin:20px 0; opacity:0.2;">
+            <p>Aplikasi ini dikembangkan untuk membantu siswa SMP memahami struktur dan jenis pantun secara interaktif sesuai dengan kurikulum merdeka.</p>
+            <p style="margin-top:20px; font-size:0.8rem; color:#888;">© 2024 - Media Pembelajaran Pantun</p>
+        </div>
+    </section>
+
+    <audio id="audio-bgm" loop>
+        <source src="https://www.soundhelix.com/examples/mp3/SoundHelix-Song-1.mp3" type="audio/mpeg">
+    </audio>
+
+    <script>
+        /* --- CORE SPA NAVIGATION --- */
+        let currentProgress = 0;
+        const sections = ['beranda', 'materi', 'latihan', 'refleksi', 'pengembang'];
+
+        function showSection(id) {
+            sections.forEach(s => {
+                document.getElementById(s).classList.remove('active');
+                document.getElementById('nav-' + s).classList.remove('active');
+            });
+            document.getElementById(id).classList.add('active');
+            document.getElementById('nav-' + id).classList.add('active');
+            playSound('click');
+            
+            // Update Progress
+            if(id !== 'beranda') {
+                updateProgress(20);
+            }
+        }
+
+        /* --- PROGRESS SYSTEM --- */
+        function updateProgress(amount) {
+            let saved = parseInt(localStorage.getItem('pantun_progress') || 0);
+            currentProgress = Math.max(saved, currentProgress + amount);
+            if(currentProgress > 100) currentProgress = 100;
+            
+            document.getElementById('progress-bar').style.width = currentProgress + '%';
+            document.getElementById('progress-text').innerText = currentProgress + '% Selesai';
+            localStorage.setItem('pantun_progress', currentProgress);
+
+            if(currentProgress >= 100) {
+                document.getElementById('badge-area').innerText = "Badge: 🏆 Master Pantun";
+            } else if(currentProgress >= 50) {
+                document.getElementById('badge-area').innerText = "Badge: 📘 Pembelajar Aktif";
+            }
+        }
+
+        /* --- MATERI ENGINE --- */
+        const materiData = [
+            {
+                title: "Pengertian Pantun",
+                icon: `<svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 2C6.48 2 2 6.48 2 12s4.48 10 10 10 10-4.48 10-10S17.52 2 12 2zm1 15h-2v-6h2v6zm0-8h-2V7h2v2z"/></svg>`,
+                desc: "Pantun adalah bentuk puisi Indonesia (Melayu) lama yang tiap baitnya terdiri atas empat baris dan bersajak (a-b-a-b).",
+                flash: "Klik untuk lihat contoh: Berakit-rakit ke hulu, berenang-renang ke tepian..."
+            },
+            {
+                title: "Ciri-Ciri Pantun",
+                icon: `<svg class="svg-icon" viewBox="0 0 24 24"><path d="M3 13h2v-2H3v2zm0 4h2v-2H3v2zm0-8h2V7H3v2zm4 4h14v-2H7v2zm0 4h14v-2H7v2zM7 7v2h14V7H7z"/></svg>`,
+                desc: "1. Satu bait 4 baris. <br>2. Baris 1-2 adalah Sampiran. <br>3. Baris 3-4 adalah Isi. <br>4. Bersajak a-b-a-b.",
+                flash: "Ingat! Pantun tidak harus selalu a-a-a-a, yang paling umum adalah a-b-a-b."
+            },
+            {
+                title: "Jenis-Jenis Pantun",
+                icon: `<svg class="svg-icon" viewBox="0 0 24 24"><path d="M12 3L1 9l11 6 9-4.91V17h2V9L12 3z"/></svg>`,
+                desc: "Ada Pantun Jenaka (lucu), Pantun Nasihat (pesan moral), Pantun Teka-teki, dan Pantun Agama.",
+                flash: "Tahukah kamu? Ada juga Pantun Kilat yang disebut Karmina (hanya 2 baris)."
+            }
+        ];
+
+        let currentMateriIdx = 0;
+
+        function loadSubMateri(idx) {
+            currentMateriIdx = idx;
+            const content = document.getElementById('materi-content');
+            const data = materiData[idx];
+            
+            content.innerHTML = `
+                <div style="text-align:center">
+                    ${data.icon}
+                    <h3>${data.title}</h3>
+                    <p style="margin:15px 0;">${data.desc}</p>
+                    <button class="btn-primary" style="padding:5px 15px; font-size:0.9rem;" onclick="speak('${data.title}')">🔈 Dengarkan</button>
+                    <div class="flashcard" onclick="this.classList.toggle('flipped')">
+                        <div class="flashcard-inner">
+                            <div class="flashcard-front">Tahukah Kamu?</div>
+                            <div class="flashcard-back">${data.flash}</div>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            // Update sub-button active state
+            document.querySelectorAll('.sub-btn').forEach((btn, i) => {
+                btn.classList.toggle('active', i === idx);
+            });
+        }
+
+        function changeMateri(dir) {
+            currentMateriIdx += dir;
+            if(currentMateriIdx < 0) currentMateriIdx = 0;
+            if(currentMateriIdx >= materiData.length) currentMateriIdx = materiData.length - 1;
+            loadSubMateri(currentMateriIdx);
+        }
+
+        /* --- LATIHAN ENGINE --- */
+        let score = 0;
+        function loadQuiz() {
+            const quizArea = document.getElementById('quiz-area');
+            quizArea.innerHTML = `
+                <div class="card">
+                    <p><strong>1. Benar atau Salah:</strong> Pantun selalu memiliki rima akhir a-a-a-a.</p>
+                    <button class="sub-btn" onclick="checkTrueFalse(false, this)">Benar</button>
+                    <button class="sub-btn" onclick="checkTrueFalse(true, this)">Salah</button>
+                </div>
+
+                <div class="card">
+                    <p><strong>2. Drag & Drop:</strong> Pasangkan ke kotak yang benar!</p>
+                    <div style="display:flex; gap:10px; margin-bottom:10px;">
+                        <div class="draggable" draggable="true" ondragstart="drag(event)" id="drag1">Baris 1 & 2</div>
+                        <div class="draggable" draggable="true" ondragstart="drag(event)" id="drag2">Baris 3 & 4</div>
+                    </div>
+                    <p>Sampiran:</p>
+                    <div class="drop-zone" ondrop="drop(event)" ondragover="allowDrop(event)" id="zone-sampiran"></div>
+                    <p>Isi:</p>
+                    <div class="drop-zone" ondrop="drop(event)" ondragover="allowDrop(event)" id="zone-isi"></div>
+                </div>
+                
+                <button class="btn-primary" onclick="finishQuiz()">Selesai & Lihat Skor</button>
+            `;
+        }
+
+        function checkTrueFalse(isCorrect, btn) {
+            if(isCorrect) {
+                btn.style.background = "var(--success)";
+                score += 50;
+                playSound('success');
+            } else {
+                btn.style.background = "var(--error)";
+                playSound('wrong');
+            }
+            btn.disabled = true;
+        }
+
+        /* Drag & Drop Logic */
+        function allowDrop(ev) { ev.preventDefault(); }
+        function drag(ev) { ev.dataTransfer.setData("text", ev.target.id); }
+        function drop(ev) {
+            ev.preventDefault();
+            var data = ev.dataTransfer.getData("text");
+            ev.target.appendChild(document.getElementById(data));
+            playSound('drag');
+        }
+
+        function finishQuiz() {
+            // Simple validation for drag drop
+            const sampiran = document.getElementById('zone-sampiran').children.length;
+            const isi = document.getElementById('zone-isi').children.length;
+            if(sampiran > 0) score += 25;
+            if(isi > 0) score += 25;
+
+            document.getElementById('quiz-area').style.display = 'none';
+            document.getElementById('score-card').style.display = 'block';
+            document.getElementById('final-score').innerText = score;
+            document.getElementById('congrats-msg').innerText = score >= 75 ? "Hebat! Kamu sudah paham Pantun!" : "Ayo belajar lagi!";
+            updateProgress(30);
+        }
+
+        function resetLatihan() {
+            score = 0;
+            document.getElementById('quiz-area').style.display = 'block';
+            document.getElementById('score-card').style.display = 'none';
+            loadQuiz();
+        }
+
+        /* --- UTILS: AUDIO, FULLSCREEN, ETC --- */
+        let isMuted = true;
+        const bgm = document.getElementById('audio-bgm');
+
+        function toggleMute() {
+            isMuted = !isMuted;
+            document.getElementById('mute-btn').innerText = isMuted ? "🔇" : "🔊";
+            if(!isMuted) bgm.play(); else bgm.pause();
+        }
+
+        function playSound(type) {
+            if(isMuted) return;
+            // Native beep sounds as fallback for single file
+            const ctx = new (window.AudioContext || window.webkitAudioContext)();
+            const osc = ctx.createOscillator();
+            const gain = ctx.createGain();
+            osc.connect(gain);
+            gain.connect(ctx.destination);
+
+            if(type === 'success') osc.frequency.value = 880;
+            else if(type === 'wrong') osc.frequency.value = 220;
+            else osc.frequency.value = 440;
+
+            osc.start();
+            gain.gain.exponentialRampToValueAtTime(0.00001, ctx.currentTime + 0.5);
+            osc.stop(ctx.currentTime + 0.5);
+        }
+
+        function speak(text) {
+            const msg = new SpeechSynthesisUtterance(text);
+            msg.lang = 'id-ID';
+            window.speechSynthesis.speak(msg);
+        }
+
+        function toggleFullScreen() {
+            if (!document.fullscreenElement) {
+                document.documentElement.requestFullscreen();
+            } else {
+                if (document.exitFullscreen) document.exitFullscreen();
+            }
+        }
+
+        function saveRefleksi() {
+            alert("Terima kasih! Refleksimu telah tersimpan.");
+            updateProgress(10);
+            showSection('beranda');
+        }
+
+        // Initialize
+        window.onload = () => {
+            loadSubMateri(0);
+            loadQuiz();
+            const savedProg = localStorage.getItem('pantun_progress') || 0;
+            document.getElementById('progress-bar').style.width = savedProg + '%';
+            document.getElementById('progress-text').innerText = savedProg + '% Selesai';
+        };
+    </script>
+</body>
+</html>
